@@ -239,53 +239,143 @@ private fun Field(label:String,value:String,onChange:(String)->Unit,single:Boole
 }
 
 private fun makeRandomArtwork(): Bitmap {
-    val width=1080; val height=1920
-    val palettes=listOf(
-        intArrayOf(0xFF183B3A.toInt(),0xFF79A68A.toInt(),0xFFE7C99A.toInt()),
-        intArrayOf(0xFF40345F.toInt(),0xFFB18AB8.toInt(),0xFFF0D9C5.toInt()),
-        intArrayOf(0xFF243B5A.toInt(),0xFF6D91B5.toInt(),0xFFE8D6B8.toInt()),
-        intArrayOf(0xFF6A3F38.toInt(),0xFFC17D5B.toInt(),0xFFF0C99A.toInt()),
-        intArrayOf(0xFF293B35.toInt(),0xFF718A68.toInt(),0xFFD8D5A9.toInt())
+    // Every tap gets a fresh seed. The image is composed from many independently
+    // randomized layers, so there is no fixed gallery of backgrounds to cycle through.
+    val random = Random(System.nanoTime().toInt() xor Random.nextInt())
+    val width = 1080
+    val height = 1920
+    val palettes = listOf(
+        intArrayOf(0xFF183B3A.toInt(), 0xFF79A68A.toInt(), 0xFFE7C99A.toInt(), 0xFFFAE8D0.toInt()),
+        intArrayOf(0xFF40345F.toInt(), 0xFFB18AB8.toInt(), 0xFFF0D9C5.toInt(), 0xFFE8B6A1.toInt()),
+        intArrayOf(0xFF243B5A.toInt(), 0xFF6D91B5.toInt(), 0xFFE8D6B8.toInt(), 0xFFB9D2D1.toInt()),
+        intArrayOf(0xFF6A3F38.toInt(), 0xFFC17D5B.toInt(), 0xFFF0C99A.toInt(), 0xFFE9A78C.toInt()),
+        intArrayOf(0xFF293B35.toInt(), 0xFF718A68.toInt(), 0xFFD8D5A9.toInt(), 0xFFB5C9A8.toInt()),
+        intArrayOf(0xFF252A45.toInt(), 0xFF59658D.toInt(), 0xFFD5B7A1.toInt(), 0xFFB7A4D1.toInt()),
+        intArrayOf(0xFF6D5368.toInt(), 0xFFD49A9A.toInt(), 0xFFFFDDBB.toInt(), 0xFF9C879D.toInt()),
+        intArrayOf(0xFF34495E.toInt(), 0xFF8FB3A5.toInt(), 0xFFE4E0C8.toInt(), 0xFFDFB77A.toInt())
     )
-    val palette=palettes.random()
-    val bitmap=Bitmap.createBitmap(width,height,Bitmap.Config.ARGB_8888)
-    val canvas=Canvas(bitmap)
-    val paint=Paint(Paint.ANTI_ALIAS_FLAG)
-    paint.shader=LinearGradient(0f,0f,width.toFloat(),height.toFloat(),palette[0],palette[1],Shader.TileMode.CLAMP)
-    canvas.drawRect(0f,0f,width.toFloat(),height.toFloat(),paint)
-    paint.shader=null
-    paint.color=palette[2]
-    paint.alpha=65
-    repeat(10) {
-        val radius=Random.nextInt(90,330).toFloat()
-        val x=Random.nextInt(-80,width+80).toFloat()
-        val y=Random.nextInt(-80,height+80).toFloat()
-        canvas.drawCircle(x,y,radius,paint)
+    val palette = palettes[random.nextInt(palettes.size)]
+    val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+    val canvas = Canvas(bitmap)
+    val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+    val gradientDirection = random.nextInt(4)
+    val x1 = if (gradientDirection % 2 == 0) 0f else width.toFloat()
+    val y1 = if (gradientDirection < 2) 0f else height.toFloat()
+    val x2 = width - x1
+    val y2 = height - y1
+    paint.shader = LinearGradient(x1, y1, x2, y2, palette[0], palette[1], Shader.TileMode.CLAMP)
+    canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), paint)
+    paint.shader = null
+
+    // Soft color fields.
+    repeat(random.nextInt(7, 19)) {
+        paint.color = palette[random.nextInt(2, palette.size)]
+        paint.alpha = random.nextInt(12, 55)
+        val radius = random.nextInt(90, 430).toFloat()
+        val cx = random.nextInt(-150, width + 150).toFloat()
+        val cy = random.nextInt(-150, height + 150).toFloat()
+        canvas.drawCircle(cx, cy, radius, paint)
     }
-    paint.alpha=95
-    paint.style=Paint.Style.STROKE
-    paint.strokeWidth=Random.nextInt(3,10).toFloat()
-    repeat(5) {
-        val x=Random.nextInt(0,width).toFloat()
-        val y=Random.nextInt(0,height).toFloat()
-        val r=Random.nextInt(100,360).toFloat()
-        canvas.drawArc(RectF(x-r,y-r,x+r,y+r),Random.nextInt(0,180).toFloat(),Random.nextInt(80,260).toFloat(),false,paint)
+
+    // One of several visual languages: rings, flowing ribbons, grids, or geometry.
+    when (random.nextInt(6)) {
+        0, 1 -> {
+            paint.style = Paint.Style.STROKE
+            repeat(random.nextInt(7, 17)) {
+                paint.color = palette[random.nextInt(2, palette.size)]
+                paint.alpha = random.nextInt(35, 115)
+                paint.strokeWidth = random.nextInt(3, 18).toFloat()
+                val cx = random.nextInt(-100, width + 100).toFloat()
+                val cy = random.nextInt(-100, height + 100).toFloat()
+                val radius = random.nextInt(70, 430).toFloat()
+                canvas.drawArc(RectF(cx-radius, cy-radius, cx+radius, cy+radius),
+                    random.nextInt(0, 360).toFloat(), random.nextInt(55, 300).toFloat(), false, paint)
+            }
+            paint.style = Paint.Style.FILL
+        }
+        2, 3 -> {
+            repeat(random.nextInt(5, 12)) {
+                val y = random.nextInt(-100, height).toFloat()
+                val amplitude = random.nextInt(35, 190).toFloat()
+                val phase = random.nextInt(0, 500).toFloat()
+                val path = android.graphics.Path().apply {
+                    moveTo(0f, y)
+                    cubicTo(width*.25f, y-amplitude+phase*.08f, width*.7f, y+amplitude, width.toFloat(), y-amplitude*.3f)
+                    lineTo(width.toFloat(), y+random.nextInt(35, 150))
+                    cubicTo(width*.65f, y+amplitude*1.6f, width*.25f, y+amplitude*.2f, 0f, y+random.nextInt(35, 150))
+                    close()
+                }
+                paint.color = palette[random.nextInt(2, palette.size)]
+                paint.alpha = random.nextInt(12, 48)
+                canvas.drawPath(path, paint)
+            }
+        }
+        4 -> {
+            val step = random.nextInt(48, 105)
+            val radius = random.nextInt(3, 12).toFloat()
+            paint.color = palette[2]
+            paint.alpha = random.nextInt(35, 90)
+            for (y in step/2 until height step step) {
+                for (x in step/2 until width step step) {
+                    if (random.nextFloat() > .18f) {
+                        val jitterX = random.nextInt(-10, 11).toFloat()
+                        val jitterY = random.nextInt(-10, 11).toFloat()
+                        canvas.drawCircle(x+jitterX, y+jitterY, radius*random.nextFloat().coerceAtLeast(.35f), paint)
+                    }
+                }
+            }
+        }
+        else -> {
+            repeat(random.nextInt(12, 30)) {
+                val cx = random.nextInt(-80, width+80).toFloat()
+                val cy = random.nextInt(-80, height+80).toFloat()
+                val r = random.nextInt(35, 230).toFloat()
+                val path = android.graphics.Path()
+                val sides = random.nextInt(3, 8)
+                for (i in 0 until sides) {
+                    val angle = (Math.PI * 2.0 * i / sides) + random.nextFloat()*.4
+                    val px = cx + kotlin.math.cos(angle).toFloat()*r
+                    val py = cy + kotlin.math.sin(angle).toFloat()*r
+                    if (i == 0) path.moveTo(px, py) else path.lineTo(px, py)
+                }
+                path.close()
+                paint.color = palette[random.nextInt(2, palette.size)]
+                paint.alpha = random.nextInt(18, 75)
+                canvas.drawPath(path, paint)
+            }
+        }
     }
-    paint.style=Paint.Style.FILL
-    paint.alpha=45
-    repeat(26) {
-        val x=Random.nextInt(0,width).toFloat()
-        val y=Random.nextInt(0,height).toFloat()
-        val w=Random.nextInt(25,90).toFloat()
-        val h=Random.nextInt(70,210).toFloat()
+
+    // Fine diagonal accents add a print-like finish without obscuring text.
+    if (random.nextBoolean()) {
+        paint.style = Paint.Style.STROKE
+        paint.strokeWidth = random.nextInt(2, 6).toFloat()
+        paint.color = palette[3]
+        paint.alpha = 28
+        val spacing = random.nextInt(55, 115)
+        for (x in -height until width step spacing) {
+            canvas.drawLine(x.toFloat(), 0f, x+height.toFloat(), height.toFloat(), paint)
+        }
+        paint.style = Paint.Style.FILL
+    }
+
+    // A subtle frame and a few large translucent shapes.
+    repeat(random.nextInt(2, 6)) {
+        paint.color = palette[random.nextInt(2, palette.size)]
+        paint.alpha = random.nextInt(18, 42)
+        val left = random.nextInt(-180, width-100).toFloat()
+        val top = random.nextInt(-120, height-100).toFloat()
+        val rect = RectF(left, top, left+random.nextInt(180, 620), top+random.nextInt(180, 620))
         canvas.save()
-        canvas.rotate(Random.nextInt(-50,51).toFloat(),x,y)
-        canvas.drawOval(RectF(x-w,y-h,x+w,y+h),paint)
+        canvas.rotate(random.nextInt(-35, 36).toFloat(), rect.centerX(), rect.centerY())
+        canvas.drawRoundRect(rect, random.nextInt(35, 180).toFloat(), random.nextInt(35, 180).toFloat(), paint)
         canvas.restore()
     }
-    paint.color=android.graphics.Color.WHITE
-    paint.alpha=18
-    canvas.drawRect(38f,38f,width-38f,height-38f,paint)
+    paint.color = android.graphics.Color.WHITE
+    paint.alpha = 22
+    paint.style = Paint.Style.STROKE
+    paint.strokeWidth = 3f
+    canvas.drawRoundRect(RectF(38f, 38f, width-38f, height-38f), 28f, 28f, paint)
     return bitmap
 }
 
