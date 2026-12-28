@@ -7,11 +7,11 @@ plugins {
 }
 
 android {
-    namespace = "ir.neveshtegar.app"
+    namespace = "ir.neveshtenegar.app"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "ir.neveshtegar.app"
+        applicationId = "ir.neveshtenegar.app"
         minSdk = 26
         targetSdk = 35
         versionCode = 1
