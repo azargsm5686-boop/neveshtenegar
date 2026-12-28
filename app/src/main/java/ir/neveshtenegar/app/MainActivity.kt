@@ -51,7 +51,7 @@ import org.json.JSONObject
 import kotlin.random.Random
 
 private data class Backdrop(val name: String, val a: Int, val b: Int)
-private data class Design(val title:String, val body:String, val subtitle:String, val author:String, val date:String, val brand:String, val background:Int, val font:String, val size:Int, val textColor:Long)
+private data class Design(val title:String, val body:String, val subtitle:String, val author:String, val date:String, val brand:String, val background:Int, val font:String, val size:Int, val textColor:Long, val artStyle:String)
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -93,6 +93,7 @@ private fun NeveshteNegarApp(activity: MainActivity) {
     var date by remember { mutableStateOf("") }
     var brand by remember { mutableStateOf("") }
     var font by remember { mutableStateOf("Vazirmatn") }
+    var artStyle by remember { mutableStateOf("کلاسیک") }
     var fontSize by remember { mutableFloatStateOf(27f) }
     var textColor by remember { mutableStateOf(Color.White) }
     var story by remember { mutableStateOf(false) }
@@ -111,11 +112,11 @@ private fun NeveshteNegarApp(activity: MainActivity) {
         }
     }
 
-    fun design() = Design(title,body,subtitle,author,date,brand,bg,font,fontSize.toInt(),textColor.value.toLong())
+    fun design() = Design(title,body,subtitle,author,date,brand,bg,font,fontSize.toInt(),textColor.value.toLong(),artStyle)
     fun apply(d:Design) {
         title=d.title; body=d.body; subtitle=d.subtitle; author=d.author; date=d.date; brand=d.brand
         bg=d.background.coerceIn(backgrounds.indices); font=d.font; fontSize=d.size.toFloat()
-        textColor=Color(d.textColor.toULong()); photo=null; generated=null
+        textColor=Color(d.textColor.toULong()); artStyle=d.artStyle; photo=null; generated=null
     }
 
     MaterialTheme(colorScheme=lightColorScheme(primary=Color(0xFF46675B),secondary=Color(0xFFB7835D),background=Color(0xFFF7F5F0))) {
@@ -133,7 +134,7 @@ private fun NeveshteNegarApp(activity: MainActivity) {
                     }
 
                     Text("پیش‌نمایش زنده",fontWeight=FontWeight.Bold,fontSize=18.sp)
-                    DesignPreview(title,body,subtitle,author,date,brand,backgrounds[bg],photo ?: generated,fontSize,textColor,align,bold,story,selectedTypeface)
+                    DesignPreview(title,body,subtitle,author,date,brand,backgrounds[bg],photo ?: generated,fontSize,textColor,align,bold,story,selectedTypeface,artStyle)
 
                     Button(onClick={
                         generated=makeRandomArtwork()
@@ -147,7 +148,7 @@ private fun NeveshteNegarApp(activity: MainActivity) {
 
                     Row(horizontalArrangement=Arrangement.spacedBy(8.dp),modifier=Modifier.fillMaxWidth()) {
                         Button(onClick={
-                            activity.saveImage(title,body,subtitle,author,date,brand,backgrounds[bg],photo ?: generated,story,textColor,fontSize.toInt(),align,bold,font)
+                            activity.saveImage(title,body,subtitle,author,date,brand,backgrounds[bg],photo ?: generated,story,textColor,fontSize.toInt(),align,bold,font,artStyle)
                             message="تصویر در پوشهٔ Pictures/NeveshteNegar ذخیره شد."
                         },modifier=Modifier.weight(1f)) {
                             Icon(Icons.Default.FileDownload,null); Spacer(Modifier.width(5.dp)); Text("ذخیرهٔ تصویر")
@@ -157,6 +158,12 @@ private fun NeveshteNegarApp(activity: MainActivity) {
                         }
                     }
 
+                    Text("سبک طراحی هنری",fontWeight=FontWeight.Bold,fontSize=18.sp)
+                    Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                        listOf("کلاسیک","خوشنویسی","پوستر شعر","طلایی").forEach { style ->
+                            FilterChip(selected=artStyle==style,onClick={artStyle=style},label={Text(style)})
+                        }
+                    }
                     Text("پس‌زمینه‌های آماده",fontWeight=FontWeight.Bold,fontSize=18.sp)
                     Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                         backgrounds.forEachIndexed { i,b ->
@@ -253,20 +260,22 @@ private fun NeveshteNegarApp(activity: MainActivity) {
 }
 
 @Composable
-private fun DesignPreview(title:String,body:String,subtitle:String,author:String,date:String,brand:String,bg:Backdrop,photo:Bitmap?,size:Float,color:Color,align:String,bold:Boolean,story:Boolean,typeface:Typeface) {
+private fun DesignPreview(title:String,body:String,subtitle:String,author:String,date:String,brand:String,bg:Backdrop,photo:Bitmap?,size:Float,color:Color,align:String,bold:Boolean,story:Boolean,typeface:Typeface,artStyle:String) {
     Box(Modifier.fillMaxWidth().aspectRatio(if(story) 0.5625f else 1f).clip(RoundedCornerShape(26.dp))
-        .background(Brush.linearGradient(listOf(Color(bg.a),Color(bg.b)))),contentAlignment=Alignment.Center) {
+        .background(Brush.linearGradient(if(artStyle=="طلایی") listOf(Color(0xFF101A32),Color(0xFF263B59)) else if(artStyle=="خوشنویسی") listOf(Color(0xFF102C45),Color(0xFF174E59)) else Brush.linearGradient(listOf(Color(bg.a),Color(bg.b))).let { listOf(Color(bg.a),Color(bg.b)) })),contentAlignment=Alignment.Center) {
         if(photo!=null) Image(photo.asImageBitmap(),null,modifier=Modifier.fillMaxSize(),contentScale=androidx.compose.ui.layout.ContentScale.Crop)
         Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha=if(photo!=null) .34f else .10f)))
         val horizontal = when(align) { "راست"->Alignment.End; "چپ"->Alignment.Start; else->Alignment.CenterHorizontally }
         val textAlign = when(align) { "راست"->TextAlign.End; "چپ"->TextAlign.Start; else->TextAlign.Center }
         Column(Modifier.fillMaxWidth().padding(25.dp),horizontalAlignment=horizontal,verticalArrangement=Arrangement.spacedBy(13.dp)) {
+            if(artStyle!="کلاسیک") Text(if(artStyle=="خوشنویسی") "❧  ✦  ❧" else if(artStyle=="پوستر شعر") "✧  ─────  ✧" else "✦  ❖  ✦",color=if(artStyle=="طلایی") Color(0xFFE9C76A) else Color(0xFF66D6C5),fontSize=24.sp,fontFamily=FontFamily(typeface))
             if(brand.isNotBlank()) Text(brand,color=color.copy(alpha=.85f),fontSize=12.sp,fontFamily=FontFamily(typeface),textAlign=textAlign)
-            Text(title.ifBlank{"عنوان تصویرنوشته"},color=color,fontSize=size.sp,fontWeight=if(bold) FontWeight.Bold else FontWeight.Normal,fontFamily=FontFamily(typeface),textAlign=textAlign,lineHeight=(size*1.35f).sp)
-            Text(body.ifBlank{"متن اصلی شما"},color=color,fontSize=17.sp,fontFamily=FontFamily(typeface),textAlign=textAlign,lineHeight=27.sp)
+            Text(title.ifBlank{"عنوان تصویرنوشته"},color=if(artStyle=="طلایی") Color(0xFFFFD978) else if(artStyle=="خوشنویسی") Color(0xFF55D8C5) else color,fontSize=(if(artStyle=="خوشنویسی") size*1.18f else size).sp,fontWeight=if(bold || artStyle!="کلاسیک") FontWeight.Bold else FontWeight.Normal,fontFamily=FontFamily(typeface),textAlign=textAlign,lineHeight=(size*1.45f).sp)
+            Text(body.ifBlank{"متن اصلی شما"},color=if(artStyle=="طلایی") Color(0xFFF4EBD1) else color,fontSize=if(artStyle=="پوستر شعر") 19.sp else 17.sp,fontFamily=FontFamily(typeface),textAlign=textAlign,lineHeight=29.sp)
             if(subtitle.isNotBlank()) Text(subtitle,color=color.copy(alpha=.9f),fontSize=14.sp,fontFamily=FontFamily(typeface),textAlign=textAlign)
             Spacer(Modifier.height(5.dp))
             Text(listOf(author,date).filter{it.isNotBlank()}.joinToString("  •  "),color=color.copy(alpha=.9f),fontSize=12.sp,textAlign=textAlign)
+            if(artStyle!="کلاسیک") Text(if(artStyle=="پوستر شعر") "❧  ─────────  ❧" else "✧  ✦  ✧",color=if(artStyle=="طلایی") Color(0xFFE9C76A) else Color(0xFF66D6C5),fontSize=20.sp)
         }
     }
 }
@@ -475,17 +484,17 @@ private fun loadPersianTypeface(activity:MainActivity,font:String):Typeface =
 private fun loadTemplates(a:MainActivity):List<Design> = runCatching {
     val arr=JSONArray(a.getSharedPreferences("designs",0).getString("items","[]"))
     (0 until arr.length()).map { i -> arr.getJSONObject(i).let { o ->
-        Design(o.optString("title"),o.optString("body"),o.optString("subtitle"),o.optString("author"),o.optString("date"),o.optString("brand"),o.optInt("background"),o.optString("font"),o.optInt("size",27),o.optLong("textColor",Color.White.value.toLong()))
+        Design(o.optString("title"),o.optString("body"),o.optString("subtitle"),o.optString("author"),o.optString("date"),o.optString("brand"),o.optInt("background"),o.optString("font"),o.optInt("size",27),o.optLong("textColor",Color.White.value.toLong()),o.optString("artStyle","کلاسیک"))
     } }
 }.getOrDefault(emptyList())
 
 private fun saveTemplates(a:MainActivity,items:List<Design>) {
     val arr=JSONArray()
-    items.forEach { d -> arr.put(JSONObject().put("title",d.title).put("body",d.body).put("subtitle",d.subtitle).put("author",d.author).put("date",d.date).put("brand",d.brand).put("background",d.background).put("font",d.font).put("size",d.size).put("textColor",d.textColor)) }
+    items.forEach { d -> arr.put(JSONObject().put("title",d.title).put("body",d.body).put("subtitle",d.subtitle).put("author",d.author).put("date",d.date).put("brand",d.brand).put("background",d.background).put("font",d.font).put("size",d.size).put("textColor",d.textColor).put("artStyle",d.artStyle)) }
     a.getSharedPreferences("designs",0).edit().putString("items",arr.toString()).apply()
 }
 
-private fun MainActivity.saveImage(title:String,body:String,subtitle:String,author:String,date:String,brand:String,bg:Backdrop,photo:Bitmap?,story:Boolean,color:Color,size:Int,alignment:String,bold:Boolean,fontName:String) {
+private fun MainActivity.saveImage(title:String,body:String,subtitle:String,author:String,date:String,brand:String,bg:Backdrop,photo:Bitmap?,story:Boolean,color:Color,size:Int,alignment:String,bold:Boolean,fontName:String,artStyle:String) {
     val w=1080; val h=if(story) 1920 else 1080
     val bmp=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888)
     val canvas=Canvas(bmp)
@@ -499,7 +508,13 @@ private fun MainActivity.saveImage(title:String,body:String,subtitle:String,auth
         p.shader=LinearGradient(0f,0f,w.toFloat(),h.toFloat(),bg.a,bg.b,Shader.TileMode.CLAMP)
         canvas.drawRect(0f,0f,w.toFloat(),h.toFloat(),p)
     }
-    val fg=android.graphics.Color.argb(255,((color.value shr 16) and 255UL).toInt(),((color.value shr 8) and 255UL).toInt(),(color.value and 255UL).toInt())
+    val fg=if(artStyle=="طلایی") android.graphics.Color.rgb(255,217,120) else if(artStyle=="خوشنویسی") android.graphics.Color.rgb(85,216,197) else android.graphics.Color.argb(255,((color.value shr 16) and 255UL).toInt(),((color.value shr 8) and 255UL).toInt(),(color.value and 255UL).toInt())
+    if(artStyle!="کلاسیک") {
+        val ornament=Paint(Paint.ANTI_ALIAS_FLAG).apply { color=if(artStyle=="طلایی") android.graphics.Color.rgb(233,199,106) else android.graphics.Color.rgb(102,214,197); alpha=210; style=Paint.Style.STROKE; strokeWidth=4f }
+        canvas.drawRoundRect(RectF(34f,34f,w-34f,h-34f),28f,28f,ornament)
+        ornament.style=Paint.Style.FILL; ornament.textAlign=Paint.Align.CENTER; ornament.textSize=54f
+        canvas.drawText(if(artStyle=="پوستر شعر") "❧  ✧  ❧" else "✦  ❖  ✦",w/2f,if(story) 210f else 105f,ornament)
+    }
     var y=if(story) 390 else 190
     fun paragraph(text:String,px:Float,bold:Boolean,extra:Int=22) {
         if(text.isBlank()) return
