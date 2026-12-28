@@ -21,3 +21,10 @@
 - Kotlin
 - Jetpack Compose
 - Material 3
+
+
+## فونت‌های فارسی همراه برنامه
+
+چهار فونت فارسی به‌صورت آفلاین بسته‌بندی شده‌اند: Vazirmatn، Shabnam، Samim و Sahel.
+دادهٔ فونت‌ها در `app/src/main/fontdata` نگهداری می‌شود و وظیفهٔ Gradle در زمان ساخت، آن‌ها را به فایل‌های TTF در assets تبدیل می‌کند.
+مجوزها و اطلاعات انتساب هر فونت در `app/src/main/font-licenses` قرار دارند.
