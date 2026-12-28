@@ -68,7 +68,22 @@ private fun NeveshteNegarApp(activity: MainActivity) {
         Backdrop("اقیانوس",0xFF263B59.toInt(),0xFF91A9C5.toInt()),
         Backdrop("کرم",0xFFB88C68.toInt(),0xFFF0DCC2.toInt()),
         Backdrop("یاسی",0xFF59476F.toInt(),0xFFC7A9CE.toInt()),
-        Backdrop("شب",0xFF171D36.toInt(),0xFF485477.toInt())
+        Backdrop("شب",0xFF171D36.toInt(),0xFF485477.toInt()),
+        Backdrop("قرمز",0xFF7F1D1D.toInt(),0xFFF87171.toInt()),
+        Backdrop("آبی",0xFF082F70.toInt(),0xFF60A5FA.toInt()),
+        Backdrop("زرد",0xFF854D0E.toInt(),0xFFFDE047.toInt()),
+        Backdrop("سبز",0xFF14532D.toInt(),0xFF86EFAC.toInt()),
+        Backdrop("نارنجی",0xFF9A3412.toInt(),0xFFFDBA74.toInt()),
+        Backdrop("بنفش",0xFF4C1D95.toInt(),0xFFC4B5FD.toInt()),
+        Backdrop("صورتی",0xFF9D174D.toInt(),0xFFF9A8D4.toInt()),
+        Backdrop("فیروزه‌ای",0xFF134E4A.toInt(),0xFF5EEAD4.toInt()),
+        Backdrop("خاکستری",0xFF1F2937.toInt(),0xFFD1D5DB.toInt()),
+        Backdrop("لاجوردی",0xFF172554.toInt(),0xFF818CF8.toInt()),
+        Backdrop("لیمویی",0xFF365314.toInt(),0xFFD9F99D.toInt()),
+        Backdrop("مرجانی",0xFF9F1239.toInt(),0xFFFDA4AF.toInt()),
+        Backdrop("قهوه‌ای",0xFF422006.toInt(),0xFFD6A77A.toInt()),
+        Backdrop("یخی",0xFF164E63.toInt(),0xFFCFFAFE.toInt()),
+        Backdrop("طلایی",0xFF713F12.toInt(),0xFFFDE68A.toInt())
     )
     var bg by remember { mutableIntStateOf(0) }
     var title by remember { mutableStateOf("یک شروع تازه") }
@@ -178,16 +193,29 @@ private fun NeveshteNegarApp(activity: MainActivity) {
                     Slider(value=fontSize,onValueChange={fontSize=it},valueRange=18f..42f)
                     Text("فونت")
                     Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                        listOf("Vazirmatn","Shabnam","Samim","Sahel").forEach { f ->
+                        listOf("Vazirmatn","Shabnam","Samim","Sahel","Noto Nastaliq","Noto Naskh").forEach { f ->
                             FilterChip(selected=font==f,onClick={font=f},label={Text(f)})
                         }
                     }
-                    Text("رنگ نوشته")
-                    Row(horizontalArrangement=Arrangement.spacedBy(12.dp)) {
-                        listOf(Color.White,Color(0xFF1D2722),Color(0xFFFFE3A6),Color(0xFFFFC7C7)).forEach { c ->
-                            Box(Modifier.size(38.dp).clip(RoundedCornerShape(50)).background(c)
-                                .border(if(textColor==c) 3.dp else 1.dp,Color(0xFF718078),RoundedCornerShape(50))
-                                .clickable { textColor=c })
+                    Text("رنگ نوشته",fontWeight=FontWeight.Bold)
+                    val textColors = listOf(
+                        Color.White, Color.Black, Color(0xFFEF4444), Color(0xFFDC2626),
+                        Color(0xFFF97316), Color(0xFFF59E0B), Color(0xFFFACC15),
+                        Color(0xFF84CC16), Color(0xFF22C55E), Color(0xFF16A34A),
+                        Color(0xFF14B8A6), Color(0xFF06B6D4), Color(0xFF0EA5E9),
+                        Color(0xFF3B82F6), Color(0xFF4F46E5), Color(0xFF8B5CF6),
+                        Color(0xFFA855F7), Color(0xFFEC4899), Color(0xFFF472B6),
+                        Color(0xFF795548), Color(0xFF9CA3AF), Color(0xFFFFE3A6)
+                    )
+                    Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
+                        textColors.chunked(7).forEach { colorRow ->
+                            Row(horizontalArrangement=Arrangement.spacedBy(10.dp)) {
+                                colorRow.forEach { c ->
+                                    Box(Modifier.size(34.dp).clip(RoundedCornerShape(50)).background(c)
+                                        .border(if(textColor==c) 3.dp else 1.dp,Color(0xFF718078),RoundedCornerShape(50))
+                                        .clickable { textColor=c })
+                                }
+                            }
                         }
                     }
 
@@ -281,7 +309,7 @@ private fun makeRandomArtwork(): Bitmap {
     }
 
     // One of several visual languages: rings, flowing ribbons, grids, or geometry.
-    when (random.nextInt(6)) {
+    when (random.nextInt(8)) {
         0, 1 -> {
             paint.style = Paint.Style.STROKE
             repeat(random.nextInt(7, 17)) {
@@ -326,6 +354,36 @@ private fun makeRandomArtwork(): Bitmap {
                         canvas.drawCircle(x+jitterX, y+jitterY, radius*random.nextFloat().coerceAtLeast(.35f), paint)
                     }
                 }
+            }
+        }
+        5 -> {
+            // Layered translucent discs for a bold editorial / poster look.
+            repeat(random.nextInt(5, 12)) {
+                val cx=random.nextInt(-120,width+120).toFloat()
+                val cy=random.nextInt(-120,height+120).toFloat()
+                val radius=random.nextInt(100,520).toFloat()
+                paint.shader=android.graphics.RadialGradient(cx,cy,radius,
+                    intArrayOf(palette[random.nextInt(2,palette.size)],palette[0]),
+                    null,Shader.TileMode.CLAMP)
+                canvas.drawCircle(cx,cy,radius,paint)
+                paint.shader=null
+            }
+        }
+        6 -> {
+            // Angular paper-cut bands.
+            repeat(random.nextInt(8,18)) {
+                val left=random.nextInt(-250,width).toFloat()
+                val top=random.nextInt(-180,height).toFloat()
+                val path=android.graphics.Path().apply {
+                    moveTo(left,top)
+                    lineTo(left+random.nextInt(180,700),top-random.nextInt(40,260))
+                    lineTo(left+random.nextInt(250,900),top+random.nextInt(180,620))
+                    lineTo(left-random.nextInt(80,360),top+random.nextInt(180,620))
+                    close()
+                }
+                paint.color=palette[random.nextInt(1,palette.size)]
+                paint.alpha=random.nextInt(14,58)
+                canvas.drawPath(path,paint)
             }
         }
         else -> {
@@ -387,6 +445,8 @@ private fun fontAssetName(font:String):String = when(font) {
     "Shabnam" -> "fonts/shabnam.ttf"
     "Samim" -> "fonts/samim.ttf"
     "Sahel" -> "fonts/sahel.ttf"
+    "Noto Nastaliq" -> "fonts/noto_nastaliq_urdu.ttf"
+    "Noto Naskh" -> "fonts/noto_naskh_arabic.ttf"
     else -> "fonts/vazirmatn.ttf"
 }
 
