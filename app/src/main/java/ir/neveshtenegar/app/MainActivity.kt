@@ -407,7 +407,7 @@ private fun saveTemplates(a:MainActivity,items:List<Design>) {
     a.getSharedPreferences("designs",0).edit().putString("items",arr.toString()).apply()
 }
 
-private fun MainActivity.saveImage(title:String,body:String,subtitle:String,author:String,date:String,brand:String,bg:Backdrop,photo:Bitmap?,story:Boolean,color:Color,size:Int) {
+private fun MainActivity.saveImage(title:String,body:String,subtitle:String,author:String,date:String,brand:String,bg:Backdrop,photo:Bitmap?,story:Boolean,color:Color,size:Int,alignment:String,bold:Boolean,fontName:String) {
     val w=1080; val h=if(story) 1920 else 1080
     val bmp=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888)
     val canvas=Canvas(bmp)
@@ -421,21 +421,27 @@ private fun MainActivity.saveImage(title:String,body:String,subtitle:String,auth
         p.shader=LinearGradient(0f,0f,w.toFloat(),h.toFloat(),bg.a,bg.b,Shader.TileMode.CLAMP)
         canvas.drawRect(0f,0f,w.toFloat(),h.toFloat(),p)
     }
-    val fg=android.graphics.Color.argb(255,((color.value shr 16) and 255).toInt(),((color.value shr 8) and 255).toInt(),(color.value and 255).toInt())
+    val fg=android.graphics.Color.argb(255,((color.value shr 16) and 255UL).toInt(),((color.value shr 8) and 255UL).toInt(),(color.value and 255UL).toInt())
     var y=if(story) 390 else 190
     fun paragraph(text:String,px:Float,bold:Boolean,extra:Int=22) {
         if(text.isBlank()) return
         val paint=TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             textSize=px; this.color=fg
-            typeface=if(bold) android.graphics.Typeface.create("sans-serif",android.graphics.Typeface.BOLD) else android.graphics.Typeface.create("sans-serif",android.graphics.Typeface.NORMAL)
-            textAlign=Paint.Align.CENTER
+            val base=runCatching { Typeface.createFromAsset(assets,fontAssetName(fontName)) }.getOrDefault(Typeface.DEFAULT)
+            typeface=Typeface.create(base,if(bold) Typeface.BOLD else Typeface.NORMAL)
+            textAlign=Paint.Align.LEFT
         }
-        val layout=StaticLayout.Builder.obtain(text,0,text.length,paint,900).setAlignment(Layout.Alignment.ALIGN_CENTER)
+        val layoutAlignment=when(alignment) {
+            "راست" -> Layout.Alignment.ALIGN_NORMAL
+            "چپ" -> Layout.Alignment.ALIGN_OPPOSITE
+            else -> Layout.Alignment.ALIGN_CENTER
+        }
+        val layout=StaticLayout.Builder.obtain(text,0,text.length,paint,900).setAlignment(layoutAlignment)
             .setTextDirection(android.text.TextDirectionHeuristics.RTL).setLineSpacing(8f,1.12f).build()
         canvas.save(); canvas.translate(90f,y.toFloat()); layout.draw(canvas); canvas.restore()
         y+=layout.height+extra
     }
-    paragraph(brand,25f,false,28); paragraph(title,size*2f,true,35); paragraph(body,38f,false,30)
+    paragraph(brand,25f,false,28); paragraph(title,size*2f,bold,35); paragraph(body,38f,false,30)
     paragraph(subtitle,28f,false,38); paragraph(listOf(author,date).filter{it.isNotBlank()}.joinToString("  •  "),24f,false,0)
     val values=ContentValues().apply {
         put(MediaStore.Images.Media.DISPLAY_NAME,"NeveshteNegar_${System.currentTimeMillis()}.png")
