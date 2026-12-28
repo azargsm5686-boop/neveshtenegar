@@ -35,3 +35,22 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
     debugImplementation("androidx.compose.ui:ui-tooling")
 }
+
+
+// Decode bundled, licensed TTF font payloads into Android assets before compilation.
+val decodeBundledPersianFonts by tasks.registering {
+    val sourceDir = layout.projectDirectory.dir("src/main/fontdata")
+    val outputDir = layout.projectDirectory.dir("src/main/assets/fonts")
+    inputs.dir(sourceDir)
+    outputs.dir(outputDir)
+    doLast {
+        val source = sourceDir.asFile
+        val output = outputDir.asFile
+        output.mkdirs()
+        source.listFiles()?.filter { it.isFile && it.extension == "b64" }?.forEach { encoded ->
+            val bytes = java.util.Base64.getMimeDecoder().decode(encoded.readText())
+            output.resolve(encoded.nameWithoutExtension.removeSuffix("_regular") + ".ttf").writeBytes(bytes)
+        }
+    }
+}
+tasks.named("preBuild").configure { dependsOn(decodeBundledPersianFonts) }
