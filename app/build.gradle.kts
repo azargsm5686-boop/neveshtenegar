@@ -1,3 +1,5 @@
+import java.util.Base64
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -5,11 +7,11 @@ plugins {
 }
 
 android {
-    namespace = "ir.neveshtenegar.app"
+    namespace = "ir.neveshtegar.app"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "ir.neveshtenegar.app"
+        applicationId = "ir.neveshtegar.app"
         minSdk = 26
         targetSdk = 35
         versionCode = 1
@@ -36,7 +38,6 @@ dependencies {
     debugImplementation("androidx.compose.ui:ui-tooling")
 }
 
-
 // Decode bundled, licensed TTF font payloads into Android assets before compilation.
 val decodeBundledPersianFonts by tasks.registering {
     val sourceDir = layout.projectDirectory.dir("src/main/fontdata")
@@ -48,7 +49,7 @@ val decodeBundledPersianFonts by tasks.registering {
         val output = outputDir.asFile
         output.mkdirs()
         source.listFiles()?.filter { it.isFile && it.extension == "b64" }?.forEach { encoded ->
-            val bytes = java.util.Base64.getMimeDecoder().decode(encoded.readText())
+            val bytes = Base64.getMimeDecoder().decode(encoded.readText())
             output.resolve(encoded.nameWithoutExtension.removeSuffix("_regular") + ".ttf").writeBytes(bytes)
         }
     }
