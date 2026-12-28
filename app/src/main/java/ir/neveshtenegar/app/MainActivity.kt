@@ -129,7 +129,7 @@ private fun NeveshteNegarApp(activity: MainActivity) {
 
                     Row(horizontalArrangement=Arrangement.spacedBy(8.dp),modifier=Modifier.fillMaxWidth()) {
                         Button(onClick={
-                            activity.saveImage(title,body,subtitle,author,date,brand,backgrounds[bg],photo ?: generated,story,textColor,fontSize.toInt())
+                            activity.saveImage(title,body,subtitle,author,date,brand,backgrounds[bg],photo ?: generated,story,textColor,fontSize.toInt(),align,bold)
                             message="تصویر در پوشهٔ Pictures/NeveshteNegar ذخیره شد."
                         },modifier=Modifier.weight(1f)) {
                             Icon(Icons.Default.FileDownload,null); Spacer(Modifier.width(5.dp)); Text("ذخیرهٔ تصویر")
