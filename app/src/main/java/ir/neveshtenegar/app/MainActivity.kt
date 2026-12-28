@@ -283,7 +283,18 @@ private fun makeRandomArtwork(): Bitmap {
         intArrayOf(0xFF293B35.toInt(), 0xFF718A68.toInt(), 0xFFD8D5A9.toInt(), 0xFFB5C9A8.toInt()),
         intArrayOf(0xFF252A45.toInt(), 0xFF59658D.toInt(), 0xFFD5B7A1.toInt(), 0xFFB7A4D1.toInt()),
         intArrayOf(0xFF6D5368.toInt(), 0xFFD49A9A.toInt(), 0xFFFFDDBB.toInt(), 0xFF9C879D.toInt()),
-        intArrayOf(0xFF34495E.toInt(), 0xFF8FB3A5.toInt(), 0xFFE4E0C8.toInt(), 0xFFDFB77A.toInt())
+        intArrayOf(0xFF34495E.toInt(), 0xFF8FB3A5.toInt(), 0xFFE4E0C8.toInt(), 0xFFDFB77A.toInt()),
+        intArrayOf(0xFF7F1D1D.toInt(), 0xFFEF4444.toInt(), 0xFFFECACA.toInt(), 0xFFFFEDD5.toInt()),
+        intArrayOf(0xFF082F70.toInt(), 0xFF2563EB.toInt(), 0xFF93C5FD.toInt(), 0xFFE0F2FE.toInt()),
+        intArrayOf(0xFF713F12.toInt(), 0xFFEAB308.toInt(), 0xFFFEF08A.toInt(), 0xFFFFF7ED.toInt()),
+        intArrayOf(0xFF14532D.toInt(), 0xFF16A34A.toInt(), 0xFF86EFAC.toInt(), 0xFFECFCCB.toInt()),
+        intArrayOf(0xFF581C87.toInt(), 0xFF9333EA.toInt(), 0xFFD8B4FE.toInt(), 0xFFFCE7F3.toInt()),
+        intArrayOf(0xFF831843.toInt(), 0xFFDB2777.toInt(), 0xFFF9A8D4.toInt(), 0xFFFFE4E6.toInt()),
+        intArrayOf(0xFF164E63.toInt(), 0xFF0891B2.toInt(), 0xFF67E8F9.toInt(), 0xFFCFFAFE.toInt()),
+        intArrayOf(0xFF292524.toInt(), 0xFF78716C.toInt(), 0xFFD6D3D1.toInt(), 0xFFFAFAF9.toInt()),
+        intArrayOf(0xFF312E81.toInt(), 0xFF6366F1.toInt(), 0xFFA5B4FC.toInt(), 0xFFE0E7FF.toInt()),
+        intArrayOf(0xFF365314.toInt(), 0xFF65A30D.toInt(), 0xFFBEF264.toInt(), 0xFFF7FEE7.toInt()),
+        intArrayOf(0xFF9F1239.toInt(), 0xFFF43F5E.toInt(), 0xFFFDA4AF.toInt(), 0xFFFFE4E6.toInt())
     )
     val palette = palettes[random.nextInt(palettes.size)]
     val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
