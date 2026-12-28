@@ -193,8 +193,15 @@ private fun NeveshteNegarApp(activity: MainActivity) {
                     Slider(value=fontSize,onValueChange={fontSize=it},valueRange=18f..42f)
                     Text("فونت")
                     Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                        listOf("Vazirmatn","Shabnam","Samim","Sahel","Noto Nastaliq","Noto Naskh").forEach { f ->
-                            FilterChip(selected=font==f,onClick={font=f},label={Text(f)})
+                        listOf(
+                            "Vazirmatn" to "وزیرمتن",
+                            "Shabnam" to "شبنم",
+                            "Samim" to "صمیم",
+                            "Sahel" to "ساحل",
+                            "Noto Nastaliq" to "نستعلیق",
+                            "Noto Naskh" to "نسخ"
+                        ).forEach { (f,label) ->
+                            FilterChip(selected=font==f,onClick={font=f},label={Text(label)})
                         }
                     }
                     Text("رنگ نوشته",fontWeight=FontWeight.Bold)
