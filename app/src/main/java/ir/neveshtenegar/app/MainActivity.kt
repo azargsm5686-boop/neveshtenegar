@@ -510,7 +510,7 @@ private fun MainActivity.saveImage(title:String,body:String,subtitle:String,auth
     }
     val fg=if(artStyle=="طلایی") android.graphics.Color.rgb(255,217,120) else if(artStyle=="خوشنویسی") android.graphics.Color.rgb(85,216,197) else android.graphics.Color.argb(255,((color.value shr 16) and 255UL).toInt(),((color.value shr 8) and 255UL).toInt(),(color.value and 255UL).toInt())
     if(artStyle!="کلاسیک") {
-        val ornament=Paint(Paint.ANTI_ALIAS_FLAG).apply { color=if(artStyle=="طلایی") android.graphics.Color.rgb(233,199,106) else android.graphics.Color.rgb(102,214,197); alpha=210; style=Paint.Style.STROKE; strokeWidth=4f }
+        val ornament=Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color=if(artStyle=="طلایی") android.graphics.Color.rgb(233,199,106) else android.graphics.Color.rgb(102,214,197); this.alpha=210; this.style=Paint.Style.STROKE; this.strokeWidth=4f }
         canvas.drawRoundRect(RectF(34f,34f,w-34f,h-34f),28f,28f,ornament)
         ornament.style=Paint.Style.FILL; ornament.textAlign=Paint.Align.CENTER; ornament.textSize=54f
         canvas.drawText(if(artStyle=="پوستر شعر") "❧  ✧  ❧" else "✦  ❖  ✦",w/2f,if(story) 210f else 105f,ornament)
