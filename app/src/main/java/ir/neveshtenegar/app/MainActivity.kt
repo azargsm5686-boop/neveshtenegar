@@ -74,7 +74,7 @@ private fun NeveshteNegarApp(activity: MainActivity) {
     var brand by remember { mutableStateOf("") }
     var font by remember { mutableStateOf("Vazirmatn") }
     var fontSize by remember { mutableFloatStateOf(27f) }
-    var textColor by remember { mutableStateOf(Color.White) }
+    var textColor by remember { mutableStateOf(Color.White) }\n    var story by remember { mutableStateOf(false) }\n    var align by remember { mutableStateOf("وسط") }\n    var bold by remember { mutableStateOf(true) }
     var photo by remember { mutableStateOf<Bitmap?>(null) }
     var message by remember { mutableStateOf("") }
     var templates by remember { mutableStateOf(loadTemplates(activity)) }
@@ -82,7 +82,7 @@ private fun NeveshteNegarApp(activity: MainActivity) {
         if (uri != null) runCatching { activity.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it) } }.onSuccess { photo = it }
     }
     fun design() = Design(title,body,subtitle,author,date,brand,bg,font,fontSize.toInt(),textColor.value.toLong())
-    fun apply(d:Design) { title=d.title; body=d.body; subtitle=d.subtitle; author=d.author; date=d.date; brand=d.brand; bg=d.background.coerceIn(backgrounds.indices); font=d.font; fontSize=d.size.toFloat(); textColor=Color(d.textColor) }
+    fun apply(d:Design) { title=d.title; body=d.body; subtitle=d.subtitle; author=d.author; date=d.date; brand=d.brand; bg=d.background.coerceIn(backgrounds.indices); font=d.font; fontSize=d.size.toFloat(); textColor=Color(d.textColor.toULong()) }
 
     MaterialTheme(colorScheme=lightColorScheme(primary=Color(0xFF46675B),secondary=Color(0xFFB7835D),background=Color(0xFFF7F5F0))) {
         CompositionLocalProvider(androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Rtl) {
@@ -96,9 +96,9 @@ private fun NeveshteNegarApp(activity: MainActivity) {
                         Surface(shape=RoundedCornerShape(16.dp),color=Color(0xFFE4ECE5)) { Text("نسخه ۱",Modifier.padding(horizontal=12.dp,vertical=8.dp),color=Color(0xFF365548)) }
                     }
                     Text("پیش‌نمایش زنده",fontWeight=FontWeight.Bold,fontSize=18.sp)
-                    DesignPreview(title,body,subtitle,author,date,brand,backgrounds[bg],photo,font,fontSize,textColor)
+                    DesignPreview(title,body,subtitle,author,date,brand,backgrounds[bg],photo,font,fontSize,textColor,align,bold,story)
                     Row(horizontalArrangement=Arrangement.spacedBy(8.dp),modifier=Modifier.fillMaxWidth()) {
-                        Button(onClick={ activity.saveImage(title,body,subtitle,author,date,brand,backgrounds[bg],photo,font,fontSize.toInt(),textColor); message="تصویر در گالری ذخیره شد." },modifier=Modifier.weight(1f)) { Icon(Icons.Default.FileDownload,null); Spacer(Modifier.width(6.dp)); Text("ذخیرهٔ تصویر") }
+                        Button(onClick={ activity.saveImage(title,body,subtitle,author,date,brand,backgrounds[bg],photo,font,fontSize.toInt(),textColor,story); message="تصویر در گالری ذخیره شد." },modifier=Modifier.weight(1f)) { Icon(Icons.Default.FileDownload,null); Spacer(Modifier.width(6.dp)); Text("ذخیرهٔ تصویر") }
                         OutlinedButton(onClick={picker.launch("image/*")},modifier=Modifier.weight(1f)) { Icon(Icons.Default.AddPhotoAlternate,null); Spacer(Modifier.width(5.dp)); Text("عکس پس‌زمینه") }
                     }
                     Text("پس‌زمینه‌های آماده",fontWeight=FontWeight.Bold,fontSize=18.sp)
@@ -118,7 +118,7 @@ private fun NeveshteNegarApp(activity: MainActivity) {
                     Field("امضا / نویسنده",author,{author=it})
                     Field("تاریخ",date,{date=it})
                     Field("نام برند یا لوگوی متنی",brand,{brand=it})
-                    Text("ظاهر نوشته",fontWeight=FontWeight.Bold,fontSize=18.sp)
+                    Text("قالب خروجی",fontWeight=FontWeight.Bold,fontSize=18.sp)\n                    Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) { FilterChip(selected=!story,onClick={story=false},label={Text("پست مربعی ۱۰۸۰×۱۰۸۰")}); FilterChip(selected=story,onClick={story=true},label={Text("استوری ۱۰۸۰×۱۹۲۰")}) }\n                    Text("چیدمان متن",fontWeight=FontWeight.Bold)\n                    Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) { listOf("راست","وسط","چپ").forEach { a -> FilterChip(selected=align==a,onClick={align=a},label={Text(a)}) } }\n                    Row(verticalAlignment=Alignment.CenterVertically) { Text("عنوان ضخیم",Modifier.weight(1f)); Switch(checked=bold,onCheckedChange={bold=it}) }\n                    Text("ظاهر نوشته",fontWeight=FontWeight.Bold,fontSize=18.sp)
                     Text("اندازهٔ عنوان: ${fontSize.toInt()}")
                     Slider(value=fontSize,onValueChange={fontSize=it},valueRange=18f..42f)
                     Text("فونت")
@@ -153,17 +153,17 @@ private fun NeveshteNegarApp(activity: MainActivity) {
     }
 }
 
-@Composable private fun DesignPreview(title:String,body:String,subtitle:String,author:String,date:String,brand:String,bg:Backdrop,photo:Bitmap?,font:String,size:Float,color:Color) {
-    Box(Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(26.dp)).background(Brush.linearGradient(listOf(Color(bg.a),Color(bg.b)))),contentAlignment=Alignment.Center) {
+@Composable private fun DesignPreview(title:String,body:String,subtitle:String,author:String,date:String,brand:String,bg:Backdrop,photo:Bitmap?,font:String,size:Float,color:Color,align:String,bold:Boolean,story:Boolean) {
+    Box(Modifier.fillMaxWidth().aspectRatio(if(story) 0.5625f else 1f).clip(RoundedCornerShape(26.dp)).background(Brush.linearGradient(listOf(Color(bg.a),Color(bg.b)))),contentAlignment=Alignment.Center) {
         if(photo!=null) Image(photo.asImageBitmap(),null,modifier=Modifier.fillMaxSize(),contentScale=androidx.compose.ui.layout.ContentScale.Crop)
         Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha=if(photo!=null).38f else .10f)))
-        Column(Modifier.fillMaxWidth().padding(25.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(13.dp)) {
+        Column(Modifier.fillMaxWidth().padding(25.dp),horizontalAlignment=when(align){ "راست"->Alignment.End; "چپ"->Alignment.Start; else->Alignment.CenterHorizontally },verticalArrangement=Arrangement.spacedBy(13.dp)) {
             if(brand.isNotBlank()) Text(brand,color=color.copy(alpha=.85f),fontSize=12.sp)
-            Text(title.ifBlank{"عنوان تصویرنوشته"},color=color,fontSize=size.sp,fontWeight=FontWeight.Bold,textAlign=TextAlign.Center,lineHeight=(size*1.35f).sp)
-            Text(body.ifBlank{"متن اصلی شما"},color=color,fontSize=17.sp,textAlign=TextAlign.Center,lineHeight=27.sp)
-            if(subtitle.isNotBlank()) Text(subtitle,color=color.copy(alpha=.9f),fontSize=14.sp,textAlign=TextAlign.Center)
+            Text(title.ifBlank{"عنوان تصویرنوشته"},color=color,fontSize=size.sp,fontWeight=if(bold) FontWeight.Bold else FontWeight.Normal,textAlign=when(align){"راست"->TextAlign.End;"چپ"->TextAlign.Start;else->TextAlign.Center},lineHeight=(size*1.35f).sp)
+            Text(body.ifBlank{"متن اصلی شما"},color=color,fontSize=17.sp,textAlign=when(align){"راست"->TextAlign.End;"چپ"->TextAlign.Start;else->TextAlign.Center},lineHeight=27.sp)
+            if(subtitle.isNotBlank()) Text(subtitle,color=color.copy(alpha=.9f),fontSize=14.sp,textAlign=when(align){"راست"->TextAlign.End;"چپ"->TextAlign.Start;else->TextAlign.Center})
             Spacer(Modifier.height(5.dp))
-            Text(listOf(author,date).filter{it.isNotBlank()}.joinToString("  •  "),color=color.copy(alpha=.9f),fontSize=12.sp,textAlign=TextAlign.Center)
+            Text(listOf(author,date).filter{it.isNotBlank()}.joinToString("  •  "),color=color.copy(alpha=.9f),fontSize=12.sp,textAlign=when(align){"راست"->TextAlign.End;"چپ"->TextAlign.Start;else->TextAlign.Center})
         }
     }
 }
@@ -195,7 +195,7 @@ private fun MainActivity.saveImage(title:String,body:String,subtitle:String,auth
         val p=Paint(Paint.ANTI_ALIAS_FLAG); p.shader=LinearGradient(0f,0f,w.toFloat(),h.toFloat(),bg.a,bg.b,Shader.TileMode.CLAMP); canvas.drawRect(0f,0f,w.toFloat(),h.toFloat(),p)
     }
     val white=color.value.let { android.graphics.Color.argb(255,((it shr 16) and 255).toInt(),((it shr 8) and 255).toInt(),(it and 255).toInt()) }
-    var y=210
+    var y=if(story) 440 else 210
     fun paragraph(text:String,px:Float,bold:Boolean,extra:Int=22) {
         if(text.isBlank()) return
         val paint=TextPaint(Paint.ANTI_ALIAS_FLAG).apply { textSize=px; color=white; typeface=if(bold) android.graphics.Typeface.create("sans-serif",android.graphics.Typeface.BOLD) else android.graphics.Typeface.create("sans-serif",android.graphics.Typeface.NORMAL); textAlign=Paint.Align.CENTER }
