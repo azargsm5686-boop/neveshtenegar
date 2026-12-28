@@ -447,7 +447,7 @@ private fun makeRandomArtwork(): Bitmap {
         paint.style = Paint.Style.FILL
     }
 
-    // A subtle frame and a few large translucent shapes.
+    // A subtle frame and a few large translucent shapes, layered for depth.
     repeat(random.nextInt(2, 6)) {
         paint.color = palette[random.nextInt(2, palette.size)]
         paint.alpha = random.nextInt(18, 42)
