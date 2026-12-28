@@ -11,7 +11,7 @@ android {
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "ir.neveshtenegar.app"
+        applicationId = "ir.neveshtegar.app"
         minSdk = 26
         targetSdk = 35
         versionCode = 1
